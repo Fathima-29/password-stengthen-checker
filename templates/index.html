@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-shield-alt"></i> Password Strength Analyzer</h1>
+            <p>Analyze your password security in real-time</p>
+        </header>
+
+        <main class="main-content">
+            <div class="password-checker">
+                <div class="input-section">
+                    <div class="input-group">
+                        <div class="password-input-container">
+                            <input 
+                                type="password" 
+                                id="passwordInput" 
+                                placeholder="Enter your password to analyze..."
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                            <button type="button" id="toggleVisibility" class="toggle-btn" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="input-actions">
+                            <button type="button" id="clearBtn" class="action-btn" title="Clear password">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button type="button" id="generateBtn" class="action-btn" title="Generate password">
+                                <i class="fas fa-random"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="strength-section">
+                    <div class="strength-meter">
+                        <div class="strength-bar" id="strengthBar"></div>
+                        <div class="strength-label" id="strengthLabel">Enter a password</div>
+                    </div>
+                    
+                    <div class="strength-details" id="strengthDetails">
+                        <div class="entropy-info">
+                            <span class="entropy-label">Entropy:</span>
+                            <span class="entropy-value" id="entropyValue">0</span>
+                            <span class="entropy-unit">bits</span>
+                        </div>
+                        <div class="crack-time">
+                            <span class="crack-time-label">Time to crack:</span>
+                            <span class="crack-time-value" id="crackTimeValue">Instantly</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="criteria-section">
+                    <h3>Password Requirements</h3>
+                    <ul class="criteria-list" id="criteriaList">
+                        <li class="criterion" data-criterion="length">
+                            <i class="fas fa-times"></i>
+                            <span>At least 8 characters</span>
+                        </li>
+                        <li class="criterion" data-criterion="uppercase">
+                            <i class="fas fa-times"></i>
+                            <span>Contains uppercase letters</span>
+                        </li>
+                        <li class="criterion" data-criterion="lowercase">
+                            <i class="fas fa-times"></i>
+                            <span>Contains lowercase letters</span>
+                        </li>
+                        <li class="criterion" data-criterion="digits">
+                            <i class="fas fa-times"></i>
+                            <span>Contains numbers</span>
+                        </li>
+                        <li class="criterion" data-criterion="special">
+                            <i class="fas fa-times"></i>
+                            <span>Contains special characters</span>
+                        </li>
+                        <li class="criterion" data-criterion="not_common">
+                            <i class="fas fa-times"></i>
+                            <span>Not a common password</span>
+                        </li>
+                        <li class="criterion" data-criterion="no_sequential">
+                            <i class="fas fa-times"></i>
+                            <span>No sequential characters</span>
+                        </li>
+                        <li class="criterion" data-criterion="no_repeated">
+                            <i class="fas fa-times"></i>
+                            <span>No repeated characters</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="feedback-section" id="feedbackSection" style="display: none;">
+                    <h3>Recommendations</h3>
+                    <ul class="feedback-list" id="feedbackList"></ul>
+                </div>
+
+                <div class="patterns-section" id="patternsSection" style="display: none;">
+                    <h3>Security Patterns Detected</h3>
+                    <div class="patterns-grid" id="patternsGrid"></div>
+                </div>
+            </div>
+
+            <!-- Password Generator Modal -->
+            <div class="modal" id="generatorModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-random"></i> Password Generator</h2>
+                        <button class="close-btn" id="closeGenerator">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="generator-controls">
+                            <div class="control-group">
+                                <label for="passwordLength">Length:</label>
+                                <input type="range" id="passwordLength" min="8" max="50" value="12">
+                                <span id="lengthValue">12</span>
+                            </div>
+                            <div class="control-group">
+                                <label>
+                                    <input type="checkbox" id="includeSymbols" checked>
+                                    Include special characters
+                                </label>
+                            </div>
+                            <button type="button" id="generatePasswordBtn" class="generate-btn">
+                                <i class="fas fa-magic"></i> Generate Password
+                            </button>
+                        </div>
+                        <div class="generated-password" id="generatedPassword" style="display: none;">
+                            <div class="password-display">
+                                <input type="text" id="generatedPasswordInput" readonly>
+                                <button type="button" id="copyPassword" class="copy-btn" title="Copy to clipboard">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="generated-analysis" id="generatedAnalysis"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="security-notice">
+                <i class="fas fa-lock"></i>
+                <span>Your password is never stored or transmitted to our servers. Analysis is performed locally.</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
